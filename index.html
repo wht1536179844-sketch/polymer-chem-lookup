@@ -55,13 +55,13 @@ function run(){
  }
  $('count').textContent=(fuzzy?'相近结果 · 请核对题干':'检索结果')+'  '+matches.length+' / '+bank.length;
  $('list').innerHTML=matches.map((r,i)=>{
- const ans=r.b.match(/(?:^|\n)(?:正确)?答案[：:（( ]+([^\n]{1,90})/u)?.[1]?.replace(/([A-D])\s*）$/,'$1')||r.q.match(/[（(]\s*([A-D√×][A-D、，, ]*)\s*[）)]/)?.[1]||({23:'D',29:'B'}[r.p[0]]);
+ const ans=r.b.match(/(?:^|\n)(?:正确)?答案[：:（( ]+([^\n]{1,90})/u)?.[1]?.replace(/([A-D])\s*）$/,'$1')||r.q.match(/[（(]\s*([A-D√×][A-D、，, ]*)\s*[）)]/)?.[1]||({22:'B · 异戊二烯',23:'D',29:'B'}[r.p[0]]);
  return '<article><div class=bar><small>'+r.t+' · P'+r.p.join(' / ')+'</small><button onclick="show(bank['+r.id+'].p)">查看原页</button></div><h2>'+hi(r.q)+'</h2>'+(ans?'<strong>课件答案　'+hi(ans)+'</strong>':'')+(r.b?'<details '+((s&&i<3)||(!ans&&r.b.length<160)?'open':'')+'><summary>查看题解与选项</summary>'+hi(r.b)+'</details>':'')+'</article>'
  }).join('')||'<aside>未找到题目，请减少关键词或切换到全部题型。</aside>';
  if(page&&+page>0&&+page<=131)$('list').insertAdjacentHTML('afterbegin','<button onclick="show(['+Number(page)+'])">打开第 '+Number(page)+' 页</button>')
 }
 $('reset').onclick=()=>{type='全部';kw.value='';run();kw.focus()};kw.oninput=run;kw.onkeydown=e=>{if(e.key==='Enter')kw.blur()};run();
-const cacheName='polychem-20251107-v1',files=['./','index.html','data.js','app.webmanifest','icon.png',...Array.from({length:131},(_,i)=>'pages/'+(i+1)+'.webp')];
+const cacheName='polychem-20251107-v2',files=['./','index.html','data.js','app.webmanifest','icon.png',...Array.from({length:131},(_,i)=>'pages/'+(i+1)+'.webp')];
 if('serviceWorker'in navigator){
  const ready=navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready);
  ready.then(async()=>{if((await (await caches.open(cacheName)).keys()).length>=files.length)save.textContent='已保存离线'}).catch(()=>save.textContent='离线不可用');

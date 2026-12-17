@@ -1,4 +1,4 @@
-const nameV='polychem-20251107-v1';
+const nameV='polychem-20251107-v2';
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
