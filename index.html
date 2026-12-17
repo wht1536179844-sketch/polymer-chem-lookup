@@ -1,0 +1,72 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>高分子化学 · 随身题库</title>
+<link rel=manifest href="app.webmanifest"><link rel=apple-touch-icon href="icon.png"><meta name=apple-mobile-web-app-capable content=yes>
+<style>
+:root{color-scheme:light dark;--bg:#f3f6f5;--ink:#162e35;--card:white;--green:#006c60;--mut:#526970;--line:#dce5e3;--hint:#e1f5ec}
+@media(prefers-color-scheme:dark){:root{--bg:#101917;--ink:#e5f1ed;--card:#1b2826;--green:#74e2bd;--mut:#acbfbb;--line:#344b44;--hint:#213e36}}
+*{box-sizing:border-box}body{margin:auto;padding:env(safe-area-inset-top) 15px 80px;max-width:780px;color:var(--ink);background:var(--bg);font:16px/1.6 system-ui;overflow-wrap:anywhere}
+header,nav,.bar{display:flex;align-items:center;gap:8px}header,.bar{justify-content:space-between}
+h1{font-size:22px;letter-spacing:1px;margin:17px 0}small,.bar,footer{color:var(--mut);font-size:13px}
+button,input{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--green);border-radius:12px;padding:7px 12px;cursor:pointer;font-size:14px;white-space:nowrap}
+section{position:sticky;top:env(safe-area-inset-top);background:var(--bg);padding:9px 0 5px;z-index:2}
+input{width:100%;font-size:17px;padding:13px 15px;color:var(--ink);outline-color:var(--green);cursor:text}
+nav{overflow:auto;padding:10px 0 5px;scrollbar-width:none}
+.active{background:#006c60;color:white;border-color:transparent}
+article,aside{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
+h2{margin:8px 0;font-size:17px;line-height:1.55}
+details{white-space:pre-wrap;margin-top:10px}summary{color:var(--green);cursor:pointer;font-weight:600}
+strong{display:block;background:var(--hint);padding:7px 10px;border-radius:8px;font-weight:600;color:var(--green)}
+mark{background:#ffe391;color:#342607;border-radius:3px}a{color:var(--green);text-decoration:none;padding:5px}dialog{background:var(--card);color:var(--ink);border:0;width:96%;max-width:1100px;padding:10px;border-radius:15px}dialog::backdrop{background:#091919bf}img{width:100%;display:block;margin:8px auto}footer{margin:15px 0}#tips button{margin:3px}#tips{padding:5px 0}small{font-weight:600}
+</style>
+<header><h1>高分子化学</h1><button id=save>保存离线</button></header>
+<section><input type=search id=kw placeholder="搜题干、答案或页码，如 乳液 同时提高" aria-label="搜索题库" enterkeyhint=search autofocus><nav id=tabs></nav></section>
+<div class=bar><span id=count></span><button id=reset>重置</button></div>
+<div id=tips></div><footer>课件 2025.11.07 · 答案按课件整理，未逐题校正。公式、上下标及图表请核对原页。输入 P94 可跳页。</footer>
+<main id=list></main>
+<dialog id=viewer><div class=bar><span id=label></span><button onclick="viewer.close()">关闭</button></div><div id=pics></div></dialog>
+<script src=data.js></script><script>
+const $=id=>document.getElementById(id),kw=$('kw'),viewer=$('viewer'),save=$('save');
+let type='全部',terms=[];
+const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'').replaceAll('相对分子质量','分子量').replaceAll('竟聚率','竞聚率').replaceAll('岐化','歧化');
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const types=['全部','选择','填空','判断','简答','论述','计算','命名'];
+for(const t of types){let b=document.createElement('button');b.textContent=t;b.onclick=()=>{type=t;run()};$('tabs').append(b)}
+for(const s of ['乳液 同时提高','凝胶点','竞聚率','自动加速','尼龙66']){let b=document.createElement('button');b.textContent=s;b.onclick=()=>{kw.value=s;run()};$('tips').append(b)}
+bank.forEach((r,i)=>{r.id=i;r.head=norm(r.q);r.all=r.head+norm(r.b)})
+function show(p){
+ $('pics').innerHTML=p.map(k=>'<a href="pages/'+k+'.webp" target="_blank">P'+k+' · 点图打开大图<img src="pages/'+k+'.webp"></a>').join('');
+ $('label').textContent='课件原页';viewer.showModal();viewer.scrollTop=0
+}
+function run(){
+ scrollTo(0,0);let s=kw.value.trim(),page=/^p\s*(\d+)$/i.exec(s)?.[1];
+ terms=page?[]:s.split(/[\s，,]+/).map(norm).filter(Boolean);
+ const words=s.match(/[\p{L}\p{N}]+/gu),re=words?new RegExp(words.join('|'),'giu'):null;
+ const hi=x=>re?esc(x).replace(re,'<mark>$&</mark>'):esc(x);
+ Array.from($('tabs').children).forEach(b=>b.className=b.textContent===type?'active':'');
+ $('tips').hidden=!!s||type!=='全部';
+ let rows=bank.filter(r=>(type==='全部'||r.t===type)&&(!page||r.p.includes(+page)));
+ let matches=rows.filter(r=>terms.every(t=>r.all.includes(t)));
+ let fuzzy=false;
+ if(!matches.length&&terms.join('').length>2){
+ let g=terms.flatMap(t=>t.length<3?[t]:Array.from({length:t.length-1},(_,i)=>t.slice(i,i+2)));
+ rows.forEach(r=>r.score=g.filter(t=>r.all.includes(t)).length/g.length);matches=rows.filter(r=>r.score>=.45).sort((a,b)=>b.score-a.score).slice(0,15);fuzzy=true
+ }else{
+ const score=r=>terms.reduce((n,t)=>n+Number(r.head.includes(t)),0);
+ matches.sort((a,b)=>score(b)-score(a))
+ }
+ $('count').textContent=(fuzzy?'相近结果 · 请核对题干':'检索结果')+'  '+matches.length+' / '+bank.length;
+ $('list').innerHTML=matches.map((r,i)=>{
+ const ans=r.b.match(/(?:^|\n)(?:正确)?答案[：:（( ]+([^\n]{1,90})/u)?.[1]?.replace(/([A-D])\s*）$/,'$1')||r.q.match(/[（(]\s*([A-D√×][A-D、，, ]*)\s*[）)]/)?.[1]||({23:'D',29:'B'}[r.p[0]]);
+ return '<article><div class=bar><small>'+r.t+' · P'+r.p.join(' / ')+'</small><button onclick="show(bank['+r.id+'].p)">查看原页</button></div><h2>'+hi(r.q)+'</h2>'+(ans?'<strong>课件答案　'+hi(ans)+'</strong>':'')+(r.b?'<details '+((s&&i<3)||(!ans&&r.b.length<160)?'open':'')+'><summary>查看题解与选项</summary>'+hi(r.b)+'</details>':'')+'</article>'
+ }).join('')||'<aside>未找到题目，请减少关键词或切换到全部题型。</aside>';
+ if(page&&+page>0&&+page<=131)$('list').insertAdjacentHTML('afterbegin','<button onclick="show(['+Number(page)+'])">打开第 '+Number(page)+' 页</button>')
+}
+$('reset').onclick=()=>{type='全部';kw.value='';run();kw.focus()};kw.oninput=run;kw.onkeydown=e=>{if(e.key==='Enter')kw.blur()};run();
+const cacheName='polychem-20251107-v1',files=['./','index.html','data.js','app.webmanifest','icon.png',...Array.from({length:131},(_,i)=>'pages/'+(i+1)+'.webp')];
+if('serviceWorker'in navigator){
+ const ready=navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready);
+ ready.then(async()=>{if((await (await caches.open(cacheName)).keys()).length>=files.length)save.textContent='已保存离线'}).catch(()=>save.textContent='离线不可用');
+ save.onclick=async()=>{save.disabled=true;try{await ready;const c=await caches.open(cacheName);let n=0;
+ for(let i=0;i<files.length;i+=4)await Promise.all(files.slice(i,i+4).map(async f=>{if(!await c.match(f)){const x=await fetch(f,{cache:'reload'});if(!x.ok)throw Error();await c.put(f,x)}save.textContent='保存中 '+(++n)+' / '+files.length}));
+ save.textContent='已保存离线'}catch{save.textContent='保存未完成 · 重试'}finally{save.disabled=false}}
+}else save.hidden=true;
+</script></html>
