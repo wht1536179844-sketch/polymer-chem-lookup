@@ -41,7 +41,10 @@ mark{background:#ffe391;color:#342607;border-radius:3px}a{color:var(--green);tex
 #batch button{width:100%;white-space:normal;text-align:left;margin:3px 0}
 #batch button.selected{border-color:var(--green);background:var(--hint)}
 #batch small{display:block}
-sub,sup{font-size:.75em;line-height:0}
+sub,sup{font-size:.74em;line-height:0;position:relative;vertical-align:baseline}sup{top:-.45em}sub{bottom:-.25em}
+article u{text-decoration:none;border-bottom:2px solid var(--green);background:var(--hint);color:var(--green);padding:1px 6px;margin:0 2px;border-radius:6px;font-weight:600}
+.ans-body{white-space:pre-wrap;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);line-height:1.7}
+.written .ans-body{white-space:normal}
 h2{white-space:pre-line}
 </style>
 <details id=scan><summary>拍照搜题 · 整页匹配</summary>
@@ -58,13 +61,13 @@ h2{white-space:pre-line}
 <p id=msg role=status></p><div id=batch></div></details>
 
 <div class=bar><span id=count></span><button id=reset>重置</button></div>
-<nav hidden id="jump"></nav><div id=tips></div><footer>卷面版 V4 · 简答 31 条 / 论述 7 问 / 计算 14 题。主观题为整理与复算，非课件逐字稿。输入 P101 可按原页查找。</footer>
+<nav hidden id="jump"></nav><div id=tips></div><footer>卷面版 V5 · 简答 31 条 / 论述 7 问 / 计算 14 题。主观题为整理与复算，非课件逐字稿。输入 P101 可按原页查找。</footer>
 <main id=list></main>
 <dialog id=viewer><div class=bar><span id=label></span><button onclick="viewer.close()">关闭</button></div><div id=pics></div></dialog>
 <script src=data.js></script><script>
 const $=id=>document.getElementById(id),kw=$('kw'),viewer=$('viewer'),save=$('save');
 let type='全部',terms=[];
-const norm=s=>s.replace(/<\/?su[bp]>/g,'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'').replaceAll('相对分子质量','分子量').replaceAll('竟聚率','竞聚率').replaceAll('岐化','歧化');
+const norm=s=>s.replace(/<\/?(?:su[bp]|u)>/g,'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'').replaceAll('相对分子质量','分子量').replaceAll('竟聚率','竞聚率').replaceAll('岐化','歧化');
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const types=['全部','选择','填空','判断','简答','论述','计算','命名'];
 for(const t of types){let b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(/^p[0-9]+$/i.test(kw.value))kw.value='';type=t;run()};$('tabs').append(b)}
@@ -79,7 +82,7 @@ function run(preferred){
  scrollTo(0,0);let s=kw.value.trim(),page=/^p\s*(\d+)$/i.exec(s)?.[1];
  terms=page?[]:s.split(/[\s，,]+/).map(norm).filter(Boolean);
  const words=page?null:s.match(/[\p{L}\p{N}]+/gu),re=words?new RegExp(words.slice(0,120).join('|'),'giu'):null;
- const hi=x=>x.split(/(<\/?su[bp]>)/g).map(t=>/^<\/?su[bp]>$/.test(t)?t:re?esc(t).replace(re,'<mark>$&</mark>'):esc(t)).join('');
+ const hi=x=>x.split(/(<\/?(?:su[bp]|u)>)/g).map(t=>/^<\/?(?:su[bp]|u)>$/.test(t)?t:re?esc(t).replace(re,'<mark>$&</mark>'):esc(t)).join('');
  Array.from($('tabs').children).forEach(b=>b.className=b.textContent===type?'active':'');
  $('tips').hidden=!!s||type!=='全部';
  let rows=bank.filter(r=>(type==='全部'||r.t===type)&&(!page||r.p.includes(+page)));
@@ -100,15 +103,16 @@ function run(preferred){
  if(r.rev){
  const title=r.num?'计算题 '+r.num+(r.num===14?' · 综合题':''):r.t+'题'+(r.tag?' · '+r.tag:'');
  const steps=r.steps.map(([k,v])=>k==='m'?'<div class="equation">'+v+'</div>':k==='note'?'<div class="check"><b>核对说明</b>　'+hi(v)+'</div>':'<p>'+hi(v)+'</p>').join('');
- return '<article class="written" data-record="'+r.id+'"><div class=bar><small>'+title+' · P'+r.p[0]+(r.p.length>1?'–'+r.p[r.p.length-1]:'')+'</small><button onclick="show(bank['+r.id+'].p)">课件原页</button></div><h2>'+hi(r.q)+'</h2>'+(r.result?'<strong>'+hi(r.result)+'</strong>':'')+'<details '+((s&&i<3)||(!s&&type!=='全部'&&i===0)?'open':'')+'><summary>'+(r.num?'公式与解题步骤':'卷面答案')+'</summary>'+steps+'</details></article>'
+ return '<article class="written" data-record="'+r.id+'"><div class=bar><small>'+title+' · P'+r.p[0]+(r.p.length>1?'–'+r.p[r.p.length-1]:'')+'</small><button onclick="show(bank['+r.id+'].p)">课件原页</button></div><h2>'+hi(r.q)+'</h2>'+(r.result?'<strong>'+hi(r.result)+'</strong>':'')+'<div class="ans-body">'+steps+'</div></article>'
  }
  const ans=r.b.match(/(?:^|\n)(?:正确)?答案[：:（( ]+([^\n]{1,90})/u)?.[1]?.replace(/([A-D])\s*）$/,'$1')||r.q.match(/[（(]\s*([A-D√×][A-D、，, ]*)\s*[）)]/)?.[1]||({22:'B · 异戊二烯',23:'D',29:'B'}[r.p[0]]);
- return '<article data-record="'+r.id+'"><div class=bar><small>'+r.t+' · P'+r.p.join(' / ')+'</small><button onclick="show(bank['+r.id+'].p)">查看原页</button></div><h2>'+hi(r.q)+'</h2>'+(ans?'<strong>课件答案　'+hi(ans)+'</strong>':'')+(r.b?'<details '+((s&&i<3)||(!ans&&r.b.length<160)?'open':'')+'><summary>查看题解与选项</summary>'+hi(r.b)+'</details>':'')+'</article>'
+ const restB=ans?r.b.replace(/(?:^|\n)(?:正确)?答案[：:（( ]+[^\n]+/u,'').trim():r.b;
+ return '<article data-record="'+r.id+'"><div class=bar><small>'+r.t+' · P'+r.p.join(' / ')+'</small><button onclick="show(bank['+r.id+'].p)">查看原页</button></div><h2>'+hi(r.q)+'</h2>'+(ans?'<strong>课件答案　'+hi(ans)+'</strong>':'')+(restB?'<div class="ans-body">'+hi(restB)+'</div>':'')+'</article>'
  }).join('')||'<aside>未找到题目，请减少关键词或切换到全部题型。</aside>';
  if(page&&+page>0&&+page<=131)$('list').insertAdjacentHTML('afterbegin','<button onclick="show(['+Number(page)+'])">打开第 '+Number(page)+' 页</button>')
 }
 $('reset').onclick=()=>{type='全部';kw.value='';run();kw.focus()};kw.oninput=run;kw.onkeydown=e=>{if(e.key==='Enter')kw.blur()};run();
-const cacheName='polychem-20251107-v4',files=['./','index.html','data.js','app.webmanifest','icon.png',...Array.from({length:131},(_,i)=>'pages/'+(i+1)+'.webp')];
+const cacheName='polychem-20251107-v5',files=['./','index.html','data.js','app.webmanifest','icon.png',...Array.from({length:131},(_,i)=>'pages/'+(i+1)+'.webp')];
 if('serviceWorker'in navigator){
  const hadWorker=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadWorker&&!$('secret').value&&!$('raw').value&&!photo)location.reload()});
@@ -161,7 +165,7 @@ function batch(){
  b.append(sub);el.append(b);
  b.onclick=()=>{el.querySelector('.selected')?.classList.remove('selected');b.classList.add('selected');
  type='全部';kw.value=cleanQ(q);run(ok?hit.r.id:null);
- if(ok){const card=$('list').querySelector('[data-record="'+hit.r.id+'"]');if(card){$('list').prepend(card);const d=card.querySelector('details');if(d)d.open=true;card.scrollIntoView({block:'start'})}}
+ if(ok){const card=$('list').querySelector('[data-record="'+hit.r.id+'"]');if(card){$('list').prepend(card);card.scrollIntoView({block:'start'})}}
  else kw.focus();
  };return {b,ok}
  });
