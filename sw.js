@@ -1,4 +1,4 @@
-const nameV='polychem-20251107-v6',prefix='polychem-20251107-';
+const nameV='polychem-20251107-v7',prefix='polychem-20251107-';
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(nameV);
  await c.addAll(['./','index.html','data.js','icon.png','app.webmanifest'].map(x=>new Request(new URL(x,self.registration.scope),{cache:'reload'})));
